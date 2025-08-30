@@ -1,0 +1,359 @@
+# {{projectName}}
+
+{{projectName}} is a NestJS API generated with **make-nestjs-faf** 🚀
+
+## 📋 Features
+
+- 🏗️ **NestJS** framework with TypeScript
+{{#hasPostgres}}
+- 🐘 **PostgreSQL** database with Prisma ORM
+{{/hasPostgres}}
+{{#hasMongodb}}
+- 🍃 **MongoDB** database with Prisma ORM
+{{/hasMongodb}}
+{{#api}}
+- 🔗 **{{#rest}}REST{{/rest}}{{#graphql}}GraphQL{{/graphql}} API** with full CRUD operations
+{{/api}}
+{{#hasAuth}}
+- 🔐 **JWT Authentication** with roles and permissions
+{{/hasAuth}}
+- 📚 **Swagger/OpenAPI** documentation
+- 🏃‍♂️ **Todo List** example with user relations
+{{#docker}}
+- 🐳 **Docker** ready with docker-compose
+{{/docker}}
+{{#ci}}
+- 🔄 **GitHub Actions** CI/CD pipeline
+{{/ci}}
+- ✅ **Testing** setup with Jest
+- 🔍 **Linting** and formatting with ESLint and Prettier
+
+## 🚀 Quick Start
+
+### Prerequisites
+
+- Node.js 18+ 
+- {{#hasPostgres}}PostgreSQL 13+{{/hasPostgres}}{{#hasMongodb}}MongoDB 6+{{/hasMongodb}}
+{{#docker}}
+- Docker and Docker Compose (optional)
+{{/docker}}
+
+### Installation
+
+1. **Clone and setup**
+   ```bash
+   cd {{projectName}}
+   npm install
+   ```
+
+2. **Environment setup**
+   ```bash
+   cp .env.example .env
+   # Edit .env with your configuration
+   ```
+
+{{#docker}}
+3. **Start with Docker (recommended)**
+   ```bash
+   docker-compose up -d
+   ```
+
+   Or **start manually**:
+{{/docker}}
+{{^docker}}
+3. **Start the database**
+{{/docker}}
+   {{#hasPostgres}}
+   ```bash
+   # Make sure PostgreSQL is running
+   createdb {{projectName}}_dev
+   ```
+   {{/hasPostgres}}
+   {{#hasMongodb}}
+   ```bash
+   # Make sure MongoDB is running
+   mongosh --eval "use {{projectName}}_dev"
+   ```
+   {{/hasMongodb}}
+
+4. **Database setup**
+   ```bash
+   npx prisma generate
+   npx prisma db push
+   npx prisma db seed  # Optional: seed with sample data
+   ```
+
+5. **Start the server**
+   ```bash
+   npm run dev
+   ```
+
+The API will be available at `http://localhost:3000`
+
+## 📚 API Documentation
+
+- **Swagger UI**: http://localhost:3000/api
+- **OpenAPI JSON**: http://localhost:3000/api-json
+
+## 🏗️ Project Structure
+
+```
+src/
+├── auth/           # Authentication module
+├── todos/          # Todo CRUD module
+├── users/          # User management
+├── common/         # Shared utilities
+├── config/         # Configuration
+└── main.ts         # Application entry point
+
+prisma/
+├── schema.prisma   # Database schema
+└── seed.ts         # Database seeding
+```
+
+## 🔐 Authentication
+
+{{#hasAuth}}
+The API includes JWT-based authentication with the following endpoints:
+
+- `POST /auth/register` - User registration
+- `POST /auth/login` - User login  
+- `GET /auth/profile` - Get user profile
+- `POST /auth/refresh` - Refresh token
+
+### User Roles
+
+- **USER**: Basic user permissions
+- **ADMIN**: Full access to all resources
+
+### Usage Example
+
+```bash
+# Register a new user
+curl -X POST http://localhost:3000/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"email":"user@example.com","password":"password123","name":"John Doe"}'
+
+# Login
+curl -X POST http://localhost:3000/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"user@example.com","password":"password123"}'
+
+# Use the JWT token in subsequent requests
+curl -H "Authorization: Bearer YOUR_JWT_TOKEN" http://localhost:3000/todos
+```
+{{/hasAuth}}
+{{^hasAuth}}
+Authentication is not configured in this project.
+{{/hasAuth}}
+
+## 📝 Todo API Examples
+
+{{#api}}
+{{#rest}}
+### REST API
+
+```bash
+# Get all todos
+GET /todos
+
+# Get user's todos
+GET /todos/my
+
+# Create a todo
+POST /todos
+{
+  "title": "Learn NestJS",
+  "description": "Build awesome APIs",
+  "priority": "HIGH"
+}
+
+# Update a todo
+PUT /todos/:id
+{
+  "title": "Updated title",
+  "completed": true
+}
+
+# Delete a todo
+DELETE /todos/:id
+```
+{{/rest}}
+{{#graphql}}
+### GraphQL API
+
+Visit http://localhost:3000/graphql for the GraphQL playground.
+
+```graphql
+# Get all todos
+query GetTodos {
+  todos {
+    id
+    title
+    description
+    completed
+    priority
+    user {
+      name
+      email
+    }
+  }
+}
+
+# Create a todo
+mutation CreateTodo {
+  createTodo(input: {
+    title: "Learn GraphQL"
+    description: "Master GraphQL with NestJS"
+    priority: HIGH
+  }) {
+    id
+    title
+    completed
+  }
+}
+```
+{{/graphql}}
+{{/api}}
+
+## 🗄️ Database
+
+{{#hasPostgres}}
+### PostgreSQL with Prisma
+
+The project uses PostgreSQL with Prisma ORM for type-safe database access.
+
+**Useful commands:**
+```bash
+npx prisma studio          # Database GUI
+npx prisma migrate dev     # Create and apply migration
+npx prisma generate        # Generate Prisma client
+npx prisma db push         # Push schema changes
+npx prisma db seed         # Run seed script
+```
+{{/hasPostgres}}
+
+{{#hasMongodb}}
+### MongoDB with Prisma
+
+The project uses MongoDB with Prisma ORM for type-safe database access.
+
+**Useful commands:**
+```bash
+npx prisma studio          # Database GUI
+npx prisma generate        # Generate Prisma client
+npx prisma db push         # Push schema changes
+npx prisma db seed         # Run seed script
+```
+{{/hasMongodb}}
+
+## 🧪 Testing
+
+```bash
+# Unit tests
+npm run test
+
+# Watch mode
+npm run test:watch
+
+# Coverage
+npm run test:cov
+
+# E2E tests
+npm run test:e2e
+```
+
+## 🚀 Deployment
+
+{{#docker}}
+### Docker Deployment
+
+```bash
+# Build production image
+docker build -t {{projectName}} .
+
+# Run with docker-compose
+docker-compose -f docker-compose.prod.yml up -d
+```
+{{/docker}}
+
+### Manual Deployment
+
+```bash
+# Build the application
+npm run build
+
+# Start production server
+npm run start:prod
+```
+
+{{#ci}}
+### GitHub Actions
+
+The project includes CI/CD pipeline that:
+- Runs tests on pull requests
+- Builds and deploys on main branch
+- Runs database migrations
+- Security scanning
+
+Configure your secrets in GitHub:
+- `DATABASE_URL`
+- `JWT_SECRET`
+- Docker registry credentials (if using containers)
+{{/ci}}
+
+## 🔧 Scripts
+
+| Script | Description |
+|--------|-------------|
+| `npm run dev` | Start development server with hot reload |
+| `npm run build` | Build for production |
+| `npm run start:prod` | Start production server |
+| `npm run lint` | Run ESLint |
+| `npm run format` | Format code with Prettier |
+| `npm run prisma:studio` | Open Prisma Studio |
+| `npm run prisma:migrate` | Create and run migration |
+
+## 📦 Dependencies
+
+### Core
+- **NestJS** - Progressive Node.js framework
+- **Prisma** - Type-safe database ORM
+- **TypeScript** - Typed JavaScript
+
+### Database
+{{#hasPostgres}}
+- **PostgreSQL** - Relational database
+{{/hasPostgres}}
+{{#hasMongodb}}
+- **MongoDB** - Document database
+{{/hasMongodb}}
+
+{{#hasAuth}}
+### Authentication
+- **Passport** - Authentication middleware
+- **JWT** - JSON Web Tokens
+- **bcryptjs** - Password hashing
+{{/hasAuth}}
+
+{{#hasGraphQL}}
+### GraphQL
+- **Apollo Server** - GraphQL server
+- **GraphQL** - Query language
+{{/hasGraphQL}}
+
+## 🤝 Contributing
+
+1. Fork the project
+2. Create your feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add some amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+## 📄 License
+
+This project is licensed under the MIT License.
+
+---
+
+Generated with ❤️ by **make-nestjs-faf** 🚀
